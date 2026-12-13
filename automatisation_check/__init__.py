@@ -9,6 +9,7 @@ from . import project_version_utils
 from . import check_utils
 from . import utils
 from . import check_asset_naming
+from . import check_asset_validation
 from . import check_build_additional_files
 from . import check_build_icon
 from . import check_copyright_info
@@ -38,6 +39,8 @@ if "utils" in locals():
     importlib.reload(utils)
 if "check_asset_naming" in locals():
     importlib.reload(check_asset_naming)
+if "check_asset_validation" in locals():
+    importlib.reload(check_asset_validation)
 if "check_build_additional_files" in locals():
     importlib.reload(check_build_additional_files)
 if "check_build_icon" in locals():
