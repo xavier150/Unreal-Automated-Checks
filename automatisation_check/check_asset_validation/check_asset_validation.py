@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from typing import List
 
 from .. import base_check
+from .. import bpl
 from .. import config
 from .. import plugin_utils
 
@@ -84,7 +85,8 @@ class AssetValidationCheck(base_check.BaseCheck):
         for root in report["empty_roots"]:
             print(f"No assets found in {root}; the folder may be empty or the plugin not mounted.")
         for issue in report["issues"]:
-            print(f"{issue['severity']} in {issue['asset']}: {issue['message']}")
+            color = bpl.color_set.red if issue["severity"] == "Error" else bpl.color_set.yellow
+            print(color(f"{issue['severity']} in {issue['asset']}: {issue['message']}"))
         print(
             f"Asset validation: {report['checked']} checked, {report['invalid']} invalid, "
             f"{report['warnings']} with warnings, {report['skipped']} skipped, "
