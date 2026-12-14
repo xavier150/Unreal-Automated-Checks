@@ -27,8 +27,8 @@ def main() -> None:
         check_deprecated_cpp.check_deprecated_cpp.DeprecatedCppCheck(),
         check_copyright_info.check_copyright_info.CopyrightInfoCheck(),
         check_asset_naming.check_asset_naming.AssetNamingCheck(),
-        check_project_info.check_project_info.ProjectInfoCheck(),
     )
+    project_info_check = check_project_info.check_project_info.ProjectInfoCheck()
     unreal_cmd_checks: Tuple[base_check.BaseCheck, ...] = (
         check_deprecated_bp.check_deprecated_bp.DeprecatedBpCheck(),
         check_asset_validation.check_asset_validation.AssetValidationCheck(
@@ -38,7 +38,7 @@ def main() -> None:
             check_game=False, check_plugins=True
         ),
     )
-    checks = non_unreal_cmd_checks + unreal_cmd_checks
+    checks = non_unreal_cmd_checks + unreal_cmd_checks + (project_info_check,)
 
     print("Choose a check:")
     print("[1] ALL")
@@ -50,6 +50,9 @@ def main() -> None:
     for choice, check in enumerate(unreal_cmd_checks, start=3 + len(non_unreal_cmd_checks)):
         print(f"[{choice}] (Unreal CMD) Check {check.name}")
     print("----------------------")
+    project_info_choice = 3 + len(non_unreal_cmd_checks) + len(unreal_cmd_checks)
+    print(f"[{project_info_choice}] Check {project_info_check.name}")
+    print("----------------------")
     print("[0] Exit")
 
     while True:
@@ -60,7 +63,7 @@ def main() -> None:
             selected_checks = checks
             break
         if selection == "2":
-            selected_checks = non_unreal_cmd_checks
+            selected_checks = non_unreal_cmd_checks + (project_info_check,)
             break
 
         try:
