@@ -5,9 +5,7 @@ from pathlib import Path
 import re
 from typing import Dict, List, Optional, Set, Tuple
 
-from .. import check_utils
-from .. import config
-from .. import plugin_utils
+from automatisation_check import check_utils, config, plugin_utils
 
 
 def get_asset_allow_list() -> List[str]:

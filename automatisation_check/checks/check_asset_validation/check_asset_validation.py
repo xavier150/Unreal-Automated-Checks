@@ -7,10 +7,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 from typing import List
 
-from .. import base_check
-from .. import bpl
-from .. import config
-from .. import plugin_utils
+from automatisation_check import base_check, bpl, config, plugin_utils
 
 
 class AssetValidationCheck(base_check.BaseCheck):

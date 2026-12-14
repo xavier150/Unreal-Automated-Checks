@@ -2,17 +2,17 @@ from typing import Tuple
 
 from . import base_check
 from . import bpl
-from . import check_asset_naming
-from . import check_asset_validation
-from . import check_build_additional_files
-from . import check_build_icon
-from . import check_copyright_info
-from . import check_deprecated_cpp
-from . import check_deprecated_bp
-from . import check_empty_folders
-from . import check_encoding_files
-from . import check_project_info
-from . import check_project_version
+from .checks import check_asset_naming
+from .checks import check_asset_validation
+from .checks import check_build_additional_files
+from .checks import check_build_icon
+from .checks import check_copyright_info
+from .checks import check_deprecated_cpp
+from .checks import check_deprecated_bp
+from .checks import check_empty_folders
+from .checks import check_encoding_files
+from .checks import check_project_info
+from .checks import check_project_version
 
 def main() -> None:
     bpl.advprint.print_simple_title("Automatisation checks")

@@ -1,6 +1,4 @@
-from .. import base_check
-from .. import bpl
-from .. import project_version_utils
+from automatisation_check import base_check, bpl, project_version_utils
 
 
 class ProjectVersionCheck(base_check.BaseCheck):

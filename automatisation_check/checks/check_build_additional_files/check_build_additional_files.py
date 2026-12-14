@@ -1,9 +1,6 @@
 from typing import List
 
-from .. import base_check
-from .. import bpl
-from .. import config
-from .. import project_utils
+from automatisation_check import base_check, bpl, config, project_utils
 from . import check_build_additional_files_utils
 
 

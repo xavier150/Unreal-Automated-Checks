@@ -9,9 +9,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
-from .. import base_check
-from .. import bpl
-from .. import config
+from automatisation_check import base_check, bpl, config
 from . import check_deprecated_bp_utils as utils
 
 

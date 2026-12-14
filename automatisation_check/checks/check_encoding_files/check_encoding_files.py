@@ -2,9 +2,7 @@ import os
 from pathlib import Path
 from typing import List
 
-from .. import base_check
-from .. import bpl
-from .. import check_utils
+from automatisation_check import base_check, bpl, check_utils
 
 
 class EncodingFilesCheck(base_check.BaseCheck):

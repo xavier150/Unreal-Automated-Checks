@@ -7,11 +7,7 @@ not unmarked calls to deprecated APIs. Plugin exclusions come from config.
 
 import re
 
-from .. import base_check
-from .. import bpl
-from .. import check_utils
-from .. import config
-from .. import plugin_utils
+from automatisation_check import base_check, bpl, check_utils, config, plugin_utils
 
 
 class DeprecatedCppCheck(base_check.BaseCheck):

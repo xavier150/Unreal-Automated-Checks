@@ -1,9 +1,7 @@
 from pathlib import Path
 import subprocess
 
-from .. import base_check
-from .. import check_utils
-from .. import config
+from automatisation_check import base_check, check_utils, config
 
 
 class AssetNamingCheck(base_check.BaseCheck):

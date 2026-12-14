@@ -2,9 +2,7 @@ import os
 from pathlib import Path
 from typing import List, Tuple
 
-from .. import base_check
-from .. import config
-from .. import plugin_utils
+from automatisation_check import base_check, config, plugin_utils
 
 
 # Root of your Unreal project
