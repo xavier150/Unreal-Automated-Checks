@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-from typing import List
+from typing import Callable, List, Optional
 
 from automatisation_check import base_check, bpl, check_utils, config, project_utils
 
@@ -10,6 +10,7 @@ class CopyrightInfoCheck(base_check.BaseCheck):
 
     def run_check(self) -> None:
         """Check copyright information in source files using pathlib for file system operations."""
+        self.clear_issues()
         print("- Checking source file copyright...")
         project_default_game_data = project_utils.get_project_default_game_data(config.project_path)
         copyright_notice = project_default_game_data['/Script/EngineSettings.GeneralProjectSettings']['CopyrightNotice']
@@ -28,18 +29,18 @@ class CopyrightInfoCheck(base_check.BaseCheck):
                         first_line = file.readline().strip()
                     if copyright_notice not in first_line:
                         warning_message = f"Warning! {file_path.name} in '{file_path}' does not contain the expected copyright line."
-                        print(bpl.color_set.yellow(warning_message))
+                        print(bpl.color_set.yellow(self.add_warning(warning_message)))
                         print(f"first_line: {first_line} expected: {copyright_notice}")
                         invalid_files.append(file_path)
 
         if invalid_files:
-            ask_open_files(invalid_files)
+            ask_open_files(invalid_files, self.add_error)
 
 
 def run_check_copyright_files() -> None:
     CopyrightInfoCheck().run_check()
 
-def ask_open_files(file_paths: List[Path]) -> None:
+def ask_open_files(file_paths: List[Path], add_error: Optional[Callable[[str], str]] = None) -> None:
     print("\nDo you want to open the following files?\n")
     for path in file_paths:
         print(f" - {path}")
@@ -51,6 +52,7 @@ def ask_open_files(file_paths: List[Path]) -> None:
                 os.startfile(path)  # Windows only
                 print(f"Opened: {path}")
             except OSError as e:
-                print(f"Failed to open {path}: {e}")
+                message = f"Failed to open {path}: {e}"
+                print(add_error(message) if add_error else message)
     else:
         print("No files were opened.")

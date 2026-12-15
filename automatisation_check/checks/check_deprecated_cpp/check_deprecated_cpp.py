@@ -15,6 +15,7 @@ class DeprecatedCppCheck(base_check.BaseCheck):
 
     def run_check(self) -> None:
         """Print matching source lines with their paths and one-based line numbers."""
+        self.clear_issues()
         print("- Checking C++ deprecation markers...")
         marker_pattern = re.compile(
             r"\b(?:UE_DEPRECATED|DeprecatedFunction|DeprecatedProperty)\b"
@@ -44,14 +45,14 @@ class DeprecatedCppCheck(base_check.BaseCheck):
                             if marker_pattern.search(line):
                                 match_count += 1
                                 print(
-                                    bpl.color_set.yellow(
+                                    bpl.color_set.yellow(self.add_warning(
                                         f"Warning! C++ deprecation marker at "
                                         f"{file_path}:{line_number}: {line.strip()}"
-                                    )
+                                    ))
                                 )
                 except OSError as error:
                     error_count += 1
-                    print(f"Error while reading file {file_path}: {error}")
+                    print(self.add_error(f"Error while reading file {file_path}: {error}"))
 
         if match_count:
             print(f"Found C++ deprecation markers on {match_count} source line(s).")

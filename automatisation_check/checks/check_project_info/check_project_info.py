@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-from typing import List, Tuple
+from typing import Callable, List, Optional, Tuple
 
 from automatisation_check import base_check, config, plugin_utils
 
@@ -29,7 +29,7 @@ def should_ignore(path: Path) -> bool:
             return True
     return False
 
-def check_code_info() -> None:
+def check_code_info(add_error: Optional[Callable[[str], str]] = None) -> None:
     # Count the number of lines of code in the Source folder
 
 
@@ -69,7 +69,8 @@ def check_code_info() -> None:
                             total_size_bytes += file_size
 
                     except OSError as e:
-                        print(f"Error reading {file_path}: {e}")
+                        message = f"Error reading {file_path}: {e}"
+                        print(add_error(message) if add_error else message)
 
 
     print("===== Unreal Code Stats =====")
@@ -80,7 +81,7 @@ def check_code_info() -> None:
     print(f"Total weight: {total_size_mb:.2f} MB ({total_size_bytes:>12,} bytes)")
 
 
-def get_largest_code_files(limit: int = 10) -> None:
+def get_largest_code_files(limit: int = 10, add_error: Optional[Callable[[str], str]] = None) -> None:
     """Display the largest code files in the Source and Plugins folders"""
 
 
@@ -105,7 +106,8 @@ def get_largest_code_files(limit: int = 10) -> None:
                         file_size = file_path.stat().st_size
                         files_with_sizes.append((file_path, file_size))
                     except OSError as e:
-                        print(f"Error reading {file_path}: {e}")
+                        message = f"Error reading {file_path}: {e}"
+                        print(add_error(message) if add_error else message)
 
     # Sort by size in descending order and take the top 'limit'
     largest_files = sorted(files_with_sizes, key=lambda x: x[1], reverse=True)[:limit]
@@ -121,9 +123,10 @@ class ProjectInfoCheck(base_check.BaseCheck):
     name = "Project info"
 
     def run_check(self) -> None:
+        self.clear_issues()
         print("- Checking project information...")
-        check_code_info()
-        get_largest_code_files()
+        check_code_info(self.add_error)
+        get_largest_code_files(add_error=self.add_error)
 
 
 def run_check_project_info() -> None:

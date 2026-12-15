@@ -8,6 +8,7 @@ class BuildAdditionalFilesCheck(base_check.BaseCheck):
     name = "Additional build files"
 
     def run_check(self) -> None:
+        self.clear_issues()
         print("- Checking additional build files...")
 
         issues: List[str] = []
@@ -22,7 +23,7 @@ class BuildAdditionalFilesCheck(base_check.BaseCheck):
 
         if len(issues) > 0:
             for issue in issues:
-                print(bpl.color_set.red(f"Error: {issue}"))
+                print(bpl.color_set.red(self.add_error(f"Error: {issue}")))
 
 
 def run_check() -> None:

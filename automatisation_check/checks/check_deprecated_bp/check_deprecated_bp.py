@@ -17,14 +17,15 @@ class DeprecatedBpCheck(base_check.BaseCheck):
     name = "Deprecated Blueprint"
 
     def run_check(self) -> None:
+        self.clear_issues()
         print("- Checking Blueprint deprecation diagnostics...")
         editor = config.unreal_cmd_path
         project = config.project_path.resolve()
         if not editor.is_file() or not project.is_file():
-            print(
+            print(self.add_error(
                 f"Blueprint deprecation check incomplete: editor or project missing: "
                 f"{editor}, {project}"
-            )
+            ))
             return
 
         log_path = project.parent / "Saved" / "AutomatisationChecks" / "check_deprecated_bp.log"
@@ -65,9 +66,10 @@ class DeprecatedBpCheck(base_check.BaseCheck):
                     )
             report = utils.parse_compilation_log(log_path)
         except (OSError, UnicodeError) as error:
-            print(f"Blueprint deprecation check incomplete: {error}. Log: {log_path}")
+            print(self.add_error(f"Blueprint deprecation check incomplete: {error}. Log: {log_path}"))
             return
 
+        classified = set(report.warnings + report.errors)
         for title, diagnostics, label, color in (
             ("Deprecated", report.findings, "Warning! Blueprint deprecation", bpl.color_set.yellow),
             ("Warnings", report.warnings, "Warning! Blueprint warning", bpl.color_set.yellow),
@@ -75,23 +77,26 @@ class DeprecatedBpCheck(base_check.BaseCheck):
         ):
             print(f"\n--- {title} report ---")
             for asset, line_number, message in diagnostics:
-                print(
-                    color(
-                        f"{label} at {asset}:\n"
-                        f"{message}\n"
-                        f"(log {log_path}:{line_number})"
-                    )
+                text = (
+                    f"{label} at {asset}:\n"
+                    f"{message}\n"
+                    f"(log {log_path}:{line_number})"
                 )
+                if title == "Errors":
+                    self.add_error(text)
+                elif title == "Warnings" or (asset, line_number, message) not in classified:
+                    self.add_warning(text)
+                print(color(text))
             print(f"Found {len(diagnostics)} Blueprint {title.lower()} diagnostic(s).")
         print(
             f"Found {len(report.findings)} Blueprint deprecation diagnostic(s); "
             f"{report.compiled_assets} Blueprint asset(s) selected by Unreal."
         )
         if report.summary is None:
-            print(
+            print(self.add_error(
                 f"Blueprint deprecation check incomplete: no compilation summary "
                 f"(exit code {result.returncode}). See {log_path}"
-            )
+            ))
         else:
             errors, warnings, failed_loads = report.summary
             print(
@@ -99,10 +104,10 @@ class DeprecatedBpCheck(base_check.BaseCheck):
                 f"{failed_loads} failed load(s)."
             )
             if result.returncode or errors or failed_loads:
-                print(
+                print(self.add_error(
                     f"Blueprint deprecation check incomplete: compilation/load failure "
                     f"(exit code {result.returncode}). See {log_path}"
-                )
+                ))
             elif not report.findings:
                 print("No Blueprint deprecation diagnostics emitted by the compiler.")
         print(

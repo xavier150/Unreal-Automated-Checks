@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-from typing import List
+from typing import Callable, List, Optional
 
 from automatisation_check import base_check, bpl, check_utils
 
@@ -10,6 +10,7 @@ class EncodingFilesCheck(base_check.BaseCheck):
 
     def run_check(self) -> None:
         """Check encoding of source files using pathlib for file system operations."""
+        self.clear_issues()
         print("- Checking source file encoding...")
         locations_to_check: List[Path] = []
         locations_to_check += check_utils.get_project_and_plugin_source_paths()
@@ -38,17 +39,17 @@ class EncodingFilesCheck(base_check.BaseCheck):
                             f" - Line     : {line_number}, Char in line: {char_index_in_line}\n"
                             f" - Offending byte: 0x{raw_bytes[byte_position]:02x}"
                         )
-                        print(bpl.color_set.yellow(warning_message))
+                        print(bpl.color_set.yellow(self.add_warning(warning_message)))
                         invalid_encoding_files.append(file_path)
 
         if invalid_encoding_files:
-            ask_open_files(invalid_encoding_files)
+            ask_open_files(invalid_encoding_files, self.add_error)
 
 
 def run_check_encoding_files() -> None:
     EncodingFilesCheck().run_check()
 
-def ask_open_files(file_paths: List[Path]) -> None:
+def ask_open_files(file_paths: List[Path], add_error: Optional[Callable[[str], str]] = None) -> None:
     """Ask user if they want to open the files with encoding issues."""
     print("\nDo you want to open the following files?\n")
     for path in file_paths:
@@ -61,6 +62,7 @@ def ask_open_files(file_paths: List[Path]) -> None:
                 os.startfile(path)  # Windows only
                 print(f"Opened: {path}")
             except OSError as e:
-                print(f"Failed to open {path}: {e}")
+                message = f"Failed to open {path}: {e}"
+                print(add_error(message) if add_error else message)
     else:
         print("No files were opened.")

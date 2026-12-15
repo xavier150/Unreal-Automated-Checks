@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import List
+from typing import Callable, List, Optional
 
 from automatisation_check import base_check, bpl, check_utils, config
 
@@ -8,6 +8,7 @@ class EmptyFoldersCheck(base_check.BaseCheck):
     name = "Empty folders"
 
     def run_check(self) -> None:
+        self.clear_issues()
         print("- Checks empty folders...")
         locations_to_check: List[Path] = []
         locations_to_check += check_utils.get_project_and_plugin_content_paths()
@@ -40,19 +41,19 @@ class EmptyFoldersCheck(base_check.BaseCheck):
                     next(dir_path.iterdir())
                 except StopIteration:
                     # Directory is empty
-                    print_empty_directory_warning(dir_path)
+                    print_empty_directory_warning(dir_path, self.add_warning)
                     empty_directories.append(dir_path)
                 except OSError as e:
-                    print(f"Error accessing {dir_path}: {e}")
+                    print(self.add_error(f"Error accessing {dir_path}: {e}"))
 
         if empty_directories:
-            ask_remove(empty_directories)
+            ask_remove(empty_directories, self.add_error)
 
 
 def run_check_empty_folders() -> None:
     EmptyFoldersCheck().run_check()
 
-def ask_remove(empty_directories: List[Path]) -> None:
+def ask_remove(empty_directories: List[Path], add_error: Optional[Callable[[str], str]] = None) -> None:
     print("\nDo you want to remove the following empty directories?\n")
     for path in empty_directories:
         print(f" - {path}")
@@ -64,10 +65,13 @@ def ask_remove(empty_directories: List[Path]) -> None:
                 path.rmdir()
                 print(f"Deleted directory: {path}")
             except OSError as e:
-                print(f"Error deleting {path}: {e}")
+                message = f"Error deleting {path}: {e}"
+                print(add_error(message) if add_error else message)
     else:
         print("\nNo directories were deleted.")
 
-def print_empty_directory_warning(directory_path: Path) -> None:
+def print_empty_directory_warning(directory_path: Path, add_warning: Optional[Callable[[str], str]] = None) -> None:
     warning_message = f"Warning: Directory '{directory_path}' is empty."
+    if add_warning:
+        warning_message = add_warning(warning_message)
     print(bpl.color_set.yellow(warning_message))

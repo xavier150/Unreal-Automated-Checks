@@ -9,6 +9,7 @@ class AssetNamingCheck(base_check.BaseCheck):
 
     def run_check(self) -> None:
         """Check asset naming using pathlib for file system operations."""
+        self.clear_issues()
         # @TODO Need found a way to check the assets from outside the editor...
         return
 

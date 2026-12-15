@@ -72,16 +72,7 @@ Reports mismatches and offers to open affected files.
 Not yet available. This option currently performs no checks and does not
 launch Unreal Editor.
 
-### [11] Check Project Info
-
-Displays code statistics for project and non-excluded plugin `.h`, `.cpp`,
-and `.cs` files: file count, total and non-empty lines, and total size.
-Also lists the ten largest code files.
-
-(Right-click -> Open image in new tab to view full size)<br>
-<img src="https://github.com/xavier150/Unreal-Automated-Checks/wiki/images/check_project_info_terminal_result.png" alt="Check Project Info" width="50%" />
-
-### [12] (Unreal CMD) Check Deprecated Blueprint
+### [11] (Unreal CMD) Check Deprecated Blueprint
 
 Reports deprecation messages, warnings, and errors in three separate reports
 for Blueprints in the project and non-excluded plugins. It can take
@@ -92,11 +83,11 @@ several minutes and does not save changes to assets.
 
 Unused deprecated elements and level Blueprints may not be reported.
 
-### [13] (Unreal CMD) Check Asset Validation (Game Folder)
+### [12] (Unreal CMD) Check Asset Validation (Game Folder)
 
 Runs Unreal's folder asset validation on `/Game`.
 
-### [14] (Unreal CMD) Check Asset Validation (Plugin Folders)
+### [13] (Unreal CMD) Check Asset Validation (Plugin Folders)
 
 Runs the same validation on content in non-excluded project plugins.
 
@@ -108,7 +99,16 @@ separately in `Saved/AutomatisationChecks/check_asset_validation_game.log` and
 Folders with no registered assets are reported as potentially empty or unmounted.
 
 Only Deprecated Blueprint and Asset Validation currently launch
-`UnrealEditor-Cmd.exe`; these checks are grouped at the end of the menu.
+`UnrealEditor-Cmd.exe`; these checks are grouped together in the menu.
+
+### [14] Check Project Info
+
+Displays code statistics for project and non-excluded plugin `.h`, `.cpp`,
+and `.cs` files: file count, total and non-empty lines, and total size.
+Also lists the ten largest code files.
+
+(Right-click -> Open image in new tab to view full size)<br>
+<img src="https://github.com/xavier150/Unreal-Automated-Checks/wiki/images/check_project_info_terminal_result.png" alt="Check Project Info" width="50%" />
 
 ## Additional Notes
 

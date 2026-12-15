@@ -38,7 +38,9 @@ def main() -> None:
             ("Warning", details.validation_warnings),
         ):
             for message in messages:
-                issues.append({"asset": str(asset), "severity": severity, "message": str(message)})
+                issue = {"asset": str(asset), "severity": severity, "message": str(message)}
+                issues.append(issue)
+                print("AUTOMATION_CHECK_ISSUE:" + json.dumps(issue, ensure_ascii=True), flush=True)
 
     report = {
         "checked": results.num_checked,

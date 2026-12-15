@@ -8,6 +8,7 @@ class BuildIconCheck(base_check.BaseCheck):
     name = "Build icon"
 
     def run_check(self) -> None:
+        self.clear_issues()
         print("- Checking build icon...")
 
         icon_not_found: List[Path] = []
@@ -30,7 +31,7 @@ class BuildIconCheck(base_check.BaseCheck):
 
         if len(icon_not_found) > 0:
             for icon in icon_not_found:
-                print(bpl.color_set.red(f"The icon {icon} was not found!"))
+                print(bpl.color_set.red(self.add_error(f"The icon {icon} was not found!")))
 
             text: str = f'You can find the icons at the path: {config.splash_and_icons_path}\n'
             text += 'In Unreal Editor, go to Edit > Project Settings > Platforms > Windows/Linux and set the icon paths accordingly.'

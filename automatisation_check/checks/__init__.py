@@ -1,7 +1,9 @@
 import importlib
 
-from automatisation_check import base_check
+from automatisation_check import automation_check_manager, base_check
 
+if "automation_check_manager" in locals():
+    importlib.reload(automation_check_manager)
 if "base_check" in locals():
     importlib.reload(base_check)
 

@@ -1,5 +1,6 @@
 import importlib
 
+from . import automation_check_manager
 from . import base_check
 from . import config
 from . import bpl

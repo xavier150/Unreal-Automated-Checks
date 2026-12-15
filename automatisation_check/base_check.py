@@ -1,12 +1,3 @@
-"""Common interface for automated project checks."""
+"""Compatibility import for the reusable check interface."""
 
-from abc import ABC, abstractmethod
-from typing import Optional
-
-
-class BaseCheck(ABC):
-    name: str
-
-    @abstractmethod
-    def run_check(self) -> Optional[bool]:
-        """Run the check, preserving its optional success result."""
+from .automation_check_manager.base_check import BaseCheck
