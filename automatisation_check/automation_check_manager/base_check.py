@@ -4,6 +4,7 @@ import abc
 from typing import Optional, Tuple
 
 from . import bpl
+from . import config
 from . import diagnostics
 from .diagnostics import CheckIssue
 from .diagnostics import IssueSeverity
@@ -44,19 +45,23 @@ class BaseCheck(abc.ABC):
         timer = bpl.utils.CounterTimer()
         print(f'############### Starting "{self.name}" checks ###############')
         try:
-            result = self._run_check()
-        except Exception as error:
-            print(self.add_error(f"Check failed: {error}"))
-            raise
+            try:
+                result = self._run_check()
+            except Exception as error:
+                print(self.add_error(f"Check failed: {error}"))
+                raise
+            finally:
+                print(
+                    f"Summary: {self._log.count(IssueSeverity.MESSAGE)} Messages, "
+                    f"{self._log.count(IssueSeverity.WARNING)} Warnings, "
+                    f"{self._log.count(IssueSeverity.ERROR)} Errors | "
+                    f"completed in {timer.get_str_time()}."
+                )
+            self._run_post_check()
+            return result
         finally:
-            print(
-                f"Summary: {self._log.count(IssueSeverity.MESSAGE)} Messages, "
-                f"{self._log.count(IssueSeverity.WARNING)} Warnings, "
-                f"{self._log.count(IssueSeverity.ERROR)} Errors | "
-                f"completed in {timer.get_str_time()}."
-            )
-        self._run_post_check()
-        return result
+            if config.ADD_SPACE_BETWEEN_CHECKS:
+                print()
 
     @abc.abstractmethod
     def _run_check(self) -> Optional[bool]:
