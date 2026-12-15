@@ -7,10 +7,7 @@ from automatisation_check import base_check, bpl, config, project_utils
 class BuildIconCheck(base_check.BaseCheck):
     name = "Build icon"
 
-    def run_check(self) -> None:
-        self.clear_issues()
-        print("- Checking build icon...")
-
+    def _run_check(self) -> None:
         icon_not_found: List[Path] = []
 
         def check_icon(icon_filepath: Path) -> bool:
@@ -35,7 +32,7 @@ class BuildIconCheck(base_check.BaseCheck):
 
             text: str = f'You can find the icons at the path: {config.splash_and_icons_path}\n'
             text += 'In Unreal Editor, go to Edit > Project Settings > Platforms > Windows/Linux and set the icon paths accordingly.'
-            print(text)
+            self.log_message(text)
 
 
 def run_check_build_icon() -> None:

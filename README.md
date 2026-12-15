@@ -18,6 +18,9 @@ Run `run_automatisation_check.py` and select a numbered option:
 
 An invalid choice displays an error and prompts again.
 
+Each check displays its elapsed time and a summary of its informational
+messages, warnings, and errors.
+
 ## Checks
 
 ### [3] Check Project Version

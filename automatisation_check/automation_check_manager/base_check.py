@@ -1,8 +1,10 @@
 """Common interface and diagnostics for automated checks."""
 
 import abc
-from typing import List, Optional, Tuple
+from typing import Optional, Tuple
 
+from . import bpl
+from . import diagnostics
 from .diagnostics import CheckIssue
 from .diagnostics import IssueSeverity
 
@@ -11,23 +13,49 @@ class BaseCheck(abc.ABC):
     name: str
 
     def __init__(self) -> None:
-        self._issues: List[CheckIssue] = []
+        self._log = diagnostics.CheckLog()
+
+    @property
+    def messages(self) -> Tuple[CheckIssue, ...]:
+        return self._log.entries
 
     @property
     def issues(self) -> Tuple[CheckIssue, ...]:
-        return tuple(self._issues)
+        return tuple(entry for entry in self._log.entries if entry.severity != IssueSeverity.MESSAGE)
 
     def clear_issues(self) -> None:
-        self._issues.clear()
+        self._log.clear_issues()
+
+    def add_message(self, message: str) -> str:
+        return self._log.add(IssueSeverity.MESSAGE, message)
+
+    def log_message(self, message: str) -> None:
+        print(self.add_message(message))
 
     def add_warning(self, message: str) -> str:
-        self._issues.append(CheckIssue(IssueSeverity.WARNING, message))
-        return message
+        return self._log.add(IssueSeverity.WARNING, message)
 
     def add_error(self, message: str) -> str:
-        self._issues.append(CheckIssue(IssueSeverity.ERROR, message))
-        return message
+        return self._log.add(IssueSeverity.ERROR, message)
+
+    def run_check(self) -> Optional[bool]:
+        """Run the check and report its diagnostics and elapsed time."""
+        self._log.clear()
+        timer = bpl.utils.CounterTimer()
+        print(f"- Checking {self.name}...")
+        try:
+            return self._run_check()
+        except Exception as error:
+            print(self.add_error(f"Check failed: {error}"))
+            raise
+        finally:
+            print(f"- Finished {self.name} in {timer.get_str_time()}.")
+            print(
+                f"Summary: {self._log.count(IssueSeverity.MESSAGE)} Messages, "
+                f"{self._log.count(IssueSeverity.WARNING)} Warnings, "
+                f"{self._log.count(IssueSeverity.ERROR)} Errors"
+            )
 
     @abc.abstractmethod
-    def run_check(self) -> Optional[bool]:
-        """Run the check, preserving its optional success result."""
+    def _run_check(self) -> Optional[bool]:
+        """Implement the check, preserving its optional success result."""

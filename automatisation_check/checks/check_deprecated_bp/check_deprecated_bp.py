@@ -16,9 +16,7 @@ from . import check_deprecated_bp_utils as utils
 class DeprecatedBpCheck(base_check.BaseCheck):
     name = "Deprecated Blueprint"
 
-    def run_check(self) -> None:
-        self.clear_issues()
-        print("- Checking Blueprint deprecation diagnostics...")
+    def _run_check(self) -> None:
         editor = config.unreal_cmd_path
         project = config.project_path.resolve()
         if not editor.is_file() or not project.is_file():
@@ -32,7 +30,7 @@ class DeprecatedBpCheck(base_check.BaseCheck):
         try:
             assets = utils.get_asset_allow_list()
             if not assets:
-                print("No project/plugin .uasset candidates found; Blueprint compilation skipped.")
+                self.log_message("No project/plugin .uasset candidates found; Blueprint compilation skipped.")
                 return
             log_path.parent.mkdir(parents=True, exist_ok=True)
             with TemporaryDirectory(prefix="bp_check_", dir=log_path.parent) as directory:
@@ -53,8 +51,8 @@ class DeprecatedBpCheck(base_check.BaseCheck):
                     "-FullStdOutLogOutput",
                     "-UTF8Output",
                 ]
-                print("Running: " + subprocess.list2cmdline(command))
-                print(f"Compilation can take several minutes. Log: {log_path}")
+                self.log_message("Running: " + subprocess.list2cmdline(command))
+                self.log_message(f"Compilation can take several minutes. Log: {log_path}")
                 with log_path.open("w", encoding="utf-8") as log:
                     result = subprocess.run(
                         command,
@@ -87,8 +85,8 @@ class DeprecatedBpCheck(base_check.BaseCheck):
                 elif title == "Warnings" or (asset, line_number, message) not in classified:
                     self.add_warning(text)
                 print(color(text))
-            print(f"Found {len(diagnostics)} Blueprint {title.lower()} diagnostic(s).")
-        print(
+            self.log_message(f"Found {len(diagnostics)} Blueprint {title.lower()} diagnostic(s).")
+        self.log_message(
             f"Found {len(report.findings)} Blueprint deprecation diagnostic(s); "
             f"{report.compiled_assets} Blueprint asset(s) selected by Unreal."
         )
@@ -99,7 +97,7 @@ class DeprecatedBpCheck(base_check.BaseCheck):
             ))
         else:
             errors, warnings, failed_loads = report.summary
-            print(
+            self.log_message(
                 f"Blueprint compiler: {errors} error(s), {warnings} warning(s), "
                 f"{failed_loads} failed load(s)."
             )
@@ -109,8 +107,8 @@ class DeprecatedBpCheck(base_check.BaseCheck):
                     f"(exit code {result.returncode}). See {log_path}"
                 ))
             elif not report.findings:
-                print("No Blueprint deprecation diagnostics emitted by the compiler.")
-        print(
+                self.log_message("No Blueprint deprecation diagnostics emitted by the compiler.")
+        self.log_message(
             "Coverage: project and non-excluded plugin Blueprint assets only; "
             "level Blueprints, unused declarations and suppressed diagnostics "
             "are not guaranteed to be detected."

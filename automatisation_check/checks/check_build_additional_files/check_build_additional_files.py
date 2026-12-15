@@ -7,10 +7,7 @@ from . import check_build_additional_files_utils
 class BuildAdditionalFilesCheck(base_check.BaseCheck):
     name = "Additional build files"
 
-    def run_check(self) -> None:
-        self.clear_issues()
-        print("- Checking additional build files...")
-
+    def _run_check(self) -> None:
         issues: List[str] = []
 
         project_path = project_utils.get_project_path(config.project_path)

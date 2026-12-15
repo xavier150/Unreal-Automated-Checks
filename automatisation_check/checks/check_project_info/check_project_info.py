@@ -29,7 +29,10 @@ def should_ignore(path: Path) -> bool:
             return True
     return False
 
-def check_code_info(add_error: Optional[Callable[[str], str]] = None) -> None:
+def check_code_info(
+    add_error: Optional[Callable[[str], str]] = None,
+    log_message: Callable[[str], None] = print,
+) -> None:
     # Count the number of lines of code in the Source folder
 
 
@@ -74,14 +77,18 @@ def check_code_info(add_error: Optional[Callable[[str], str]] = None) -> None:
 
 
     print("===== Unreal Code Stats =====")
-    print(f"Files counted: {file_count}")
-    print(f"Total lines: {total_lines}")
-    print(f"Non-empty lines: {total_non_empty_lines}")
+    log_message(f"Files counted: {file_count}")
+    log_message(f"Total lines: {total_lines}")
+    log_message(f"Non-empty lines: {total_non_empty_lines}")
     total_size_mb = total_size_bytes / (1024 * 1024)
-    print(f"Total weight: {total_size_mb:.2f} MB ({total_size_bytes:>12,} bytes)")
+    log_message(f"Total weight: {total_size_mb:.2f} MB ({total_size_bytes:>12,} bytes)")
 
 
-def get_largest_code_files(limit: int = 10, add_error: Optional[Callable[[str], str]] = None) -> None:
+def get_largest_code_files(
+    limit: int = 10,
+    add_error: Optional[Callable[[str], str]] = None,
+    log_message: Callable[[str], None] = print,
+) -> None:
     """Display the largest code files in the Source and Plugins folders"""
 
 
@@ -116,17 +123,15 @@ def get_largest_code_files(limit: int = 10, add_error: Optional[Callable[[str], 
     for idx, (file_path, size) in enumerate(largest_files, 1):
         size_mb = size / (1024 * 1024)
         relative_path = file_path.relative_to(PROJECT_ROOT_PATH)
-        print(f"{idx:2d}. {str(relative_path):<60} {size_mb:>10.2f} MB ({size:>12,} bytes)")
+        log_message(f"{idx:2d}. {str(relative_path):<60} {size_mb:>10.2f} MB ({size:>12,} bytes)")
 
 
 class ProjectInfoCheck(base_check.BaseCheck):
     name = "Project info"
 
-    def run_check(self) -> None:
-        self.clear_issues()
-        print("- Checking project information...")
-        check_code_info(self.add_error)
-        get_largest_code_files(add_error=self.add_error)
+    def _run_check(self) -> None:
+        check_code_info(self.add_error, self.log_message)
+        get_largest_code_files(add_error=self.add_error, log_message=self.log_message)
 
 
 def run_check_project_info() -> None:

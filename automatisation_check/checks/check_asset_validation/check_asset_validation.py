@@ -29,9 +29,7 @@ class AssetValidationCheck(base_check.BaseCheck):
         else:
             raise ValueError("Select the game folder, plugin folders, or both.")
 
-    def run_check(self) -> None:
-        self.clear_issues()
-        print(f"- Checking {self.name}...")
+    def _run_check(self) -> None:
         editor = config.unreal_cmd_path
         project = config.project_path.resolve()
         if not editor.is_file() or not project.is_file():
@@ -67,7 +65,7 @@ class AssetValidationCheck(base_check.BaseCheck):
                     if data.get("CanContainContent", False):
                         roots.append(f"/{plugin.stem}")
             if not roots:
-                print("No non-excluded project plugin content folders to validate.")
+                self.log_message("No non-excluded project plugin content folders to validate.")
                 return
 
             log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -84,8 +82,8 @@ class AssetValidationCheck(base_check.BaseCheck):
                     "-unattended", "-nop4", "-nosplash", "-NullRHI",
                     "-stdout", "-FullStdOutLogOutput", "-UTF8Output",
                 ]
-                print("Running: " + subprocess.list2cmdline(command))
-                print(f"Validation can take several minutes. Log: {log_path}")
+                self.log_message("Running: " + subprocess.list2cmdline(command))
+                self.log_message(f"Validation can take several minutes. Log: {log_path}")
                 with log_path.open("w", encoding="utf-8") as log:
                     process = check_process.run_process(
                         command, cwd=project.parent, env=env, stdout=log, on_line=read_line,
@@ -107,7 +105,7 @@ class AssetValidationCheck(base_check.BaseCheck):
                 streamed_issues[key] -= 1
             else:
                 report_issue(issue)
-        print(
+        self.log_message(
             f"Asset validation: {report['checked']} checked, {report['invalid']} invalid, "
             f"{report['warnings']} with warnings, {report['skipped']} skipped, "
             f"{report['unable']} unable to validate. Log: {log_path}"

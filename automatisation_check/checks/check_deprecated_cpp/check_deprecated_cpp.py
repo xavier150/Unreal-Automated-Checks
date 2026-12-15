@@ -13,10 +13,8 @@ from automatisation_check import base_check, bpl, check_utils, config, plugin_ut
 class DeprecatedCppCheck(base_check.BaseCheck):
     name = "Deprecated C++"
 
-    def run_check(self) -> None:
+    def _run_check(self) -> None:
         """Print matching source lines with their paths and one-based line numbers."""
-        self.clear_issues()
-        print("- Checking C++ deprecation markers...")
         marker_pattern = re.compile(
             r"\b(?:UE_DEPRECATED|DeprecatedFunction|DeprecatedProperty)\b"
         )
@@ -55,11 +53,11 @@ class DeprecatedCppCheck(base_check.BaseCheck):
                     print(self.add_error(f"Error while reading file {file_path}: {error}"))
 
         if match_count:
-            print(f"Found C++ deprecation markers on {match_count} source line(s).")
+            self.log_message(f"Found C++ deprecation markers on {match_count} source line(s).")
         elif not error_count:
-            print("No C++ deprecation markers found.")
+            self.log_message("No C++ deprecation markers found.")
         if error_count:
-            print(f"C++ deprecation check incomplete: {error_count} file(s) could not be read.")
+            self.log_message(f"C++ deprecation check incomplete: {error_count} file(s) could not be read.")
 
 
 def run_check_deprecated_cpp() -> None:

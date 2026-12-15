@@ -8,10 +8,8 @@ from automatisation_check import base_check, bpl, check_utils
 class EncodingFilesCheck(base_check.BaseCheck):
     name = "File encoding"
 
-    def run_check(self) -> None:
+    def _run_check(self) -> None:
         """Check encoding of source files using pathlib for file system operations."""
-        self.clear_issues()
-        print("- Checking source file encoding...")
         locations_to_check: List[Path] = []
         locations_to_check += check_utils.get_project_and_plugin_source_paths()
         invalid_encoding_files: List[Path] = []
@@ -43,13 +41,17 @@ class EncodingFilesCheck(base_check.BaseCheck):
                         invalid_encoding_files.append(file_path)
 
         if invalid_encoding_files:
-            ask_open_files(invalid_encoding_files, self.add_error)
+            ask_open_files(invalid_encoding_files, self.add_error, self.log_message)
 
 
 def run_check_encoding_files() -> None:
     EncodingFilesCheck().run_check()
 
-def ask_open_files(file_paths: List[Path], add_error: Optional[Callable[[str], str]] = None) -> None:
+def ask_open_files(
+    file_paths: List[Path],
+    add_error: Optional[Callable[[str], str]] = None,
+    log_message: Callable[[str], None] = print,
+) -> None:
     """Ask user if they want to open the files with encoding issues."""
     print("\nDo you want to open the following files?\n")
     for path in file_paths:
@@ -60,9 +62,9 @@ def ask_open_files(file_paths: List[Path], add_error: Optional[Callable[[str], s
         for path in file_paths:
             try:
                 os.startfile(path)  # Windows only
-                print(f"Opened: {path}")
+                log_message(f"Opened: {path}")
             except OSError as e:
                 message = f"Failed to open {path}: {e}"
                 print(add_error(message) if add_error else message)
     else:
-        print("No files were opened.")
+        log_message("No files were opened.")

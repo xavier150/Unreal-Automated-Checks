@@ -7,9 +7,7 @@ from automatisation_check import base_check, bpl, check_utils, config
 class EmptyFoldersCheck(base_check.BaseCheck):
     name = "Empty folders"
 
-    def run_check(self) -> None:
-        self.clear_issues()
-        print("- Checks empty folders...")
+    def _run_check(self) -> None:
         locations_to_check: List[Path] = []
         locations_to_check += check_utils.get_project_and_plugin_content_paths()
         locations_to_check += check_utils.get_project_and_plugin_source_paths()
@@ -47,13 +45,17 @@ class EmptyFoldersCheck(base_check.BaseCheck):
                     print(self.add_error(f"Error accessing {dir_path}: {e}"))
 
         if empty_directories:
-            ask_remove(empty_directories, self.add_error)
+            ask_remove(empty_directories, self.add_error, self.log_message)
 
 
 def run_check_empty_folders() -> None:
     EmptyFoldersCheck().run_check()
 
-def ask_remove(empty_directories: List[Path], add_error: Optional[Callable[[str], str]] = None) -> None:
+def ask_remove(
+    empty_directories: List[Path],
+    add_error: Optional[Callable[[str], str]] = None,
+    log_message: Callable[[str], None] = print,
+) -> None:
     print("\nDo you want to remove the following empty directories?\n")
     for path in empty_directories:
         print(f" - {path}")
@@ -63,12 +65,12 @@ def ask_remove(empty_directories: List[Path], add_error: Optional[Callable[[str]
         for path in empty_directories:
             try:
                 path.rmdir()
-                print(f"Deleted directory: {path}")
+                log_message(f"Deleted directory: {path}")
             except OSError as e:
                 message = f"Error deleting {path}: {e}"
                 print(add_error(message) if add_error else message)
     else:
-        print("\nNo directories were deleted.")
+        log_message("\nNo directories were deleted.")
 
 def print_empty_directory_warning(directory_path: Path, add_warning: Optional[Callable[[str], str]] = None) -> None:
     warning_message = f"Warning: Directory '{directory_path}' is empty."
