@@ -13,7 +13,7 @@ class BaseCheck(abc.ABC):
     name: str
 
     def __init__(self) -> None:
-        self._log = diagnostics.CheckLog()
+        object.__setattr__(self, "_log", diagnostics.CheckLog())
 
     @property
     def messages(self) -> Tuple[CheckIssue, ...]:
