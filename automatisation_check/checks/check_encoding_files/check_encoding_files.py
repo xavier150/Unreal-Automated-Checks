@@ -12,7 +12,7 @@ class EncodingFilesCheck(base_check.BaseCheck):
         """Check encoding of source files using pathlib for file system operations."""
         locations_to_check: List[Path] = []
         locations_to_check += check_utils.get_project_and_plugin_source_paths()
-        invalid_encoding_files: List[Path] = []
+        self.invalid_encoding_files: List[Path] = []
 
         for location in locations_to_check:
             location_path = Path(location)
@@ -38,10 +38,11 @@ class EncodingFilesCheck(base_check.BaseCheck):
                             f" - Offending byte: 0x{raw_bytes[byte_position]:02x}"
                         )
                         print(bpl.color_set.yellow(self.add_warning(warning_message)))
-                        invalid_encoding_files.append(file_path)
+                        self.invalid_encoding_files.append(file_path)
 
-        if invalid_encoding_files:
-            ask_open_files(invalid_encoding_files, self.add_error, self.log_message)
+    def _run_post_check(self) -> None:
+        if self.invalid_encoding_files:
+            ask_open_files(self.invalid_encoding_files)
 
 
 def run_check_encoding_files() -> None:

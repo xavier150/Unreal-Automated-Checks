@@ -42,20 +42,25 @@ class BaseCheck(abc.ABC):
         """Run the check and report its diagnostics and elapsed time."""
         self._log.clear()
         timer = bpl.utils.CounterTimer()
-        print(f"- Checking {self.name}...")
+        print(f'- Starting checks on "{self.name}"...')
         try:
-            return self._run_check()
+            result = self._run_check()
         except Exception as error:
             print(self.add_error(f"Check failed: {error}"))
             raise
         finally:
-            print(f"- Finished {self.name} in {timer.get_str_time()}.")
+            print(f'- "{self.name}" completed in {timer.get_str_time()}.')
             print(
                 f"Summary: {self._log.count(IssueSeverity.MESSAGE)} Messages, "
                 f"{self._log.count(IssueSeverity.WARNING)} Warnings, "
                 f"{self._log.count(IssueSeverity.ERROR)} Errors"
             )
+        self._run_post_check()
+        return result
 
     @abc.abstractmethod
     def _run_check(self) -> Optional[bool]:
         """Implement the check, preserving its optional success result."""
+
+    def _run_post_check(self) -> None:
+        """Perform optional actions after reporting the check results."""

@@ -69,9 +69,9 @@ class DeprecatedBpCheck(base_check.BaseCheck):
 
         classified = set(report.warnings + report.errors)
         for title, diagnostics, label, color in (
-            ("Deprecated", report.findings, "Warning! Blueprint deprecation", bpl.color_set.yellow),
-            ("Warnings", report.warnings, "Warning! Blueprint warning", bpl.color_set.yellow),
-            ("Errors", report.errors, "Error! Blueprint error", bpl.color_set.red),
+            ("Deprecated", report.findings, "Warning: Blueprint deprecation", bpl.color_set.yellow),
+            ("Warnings", report.warnings, "Warning: Blueprint warning", bpl.color_set.yellow),
+            ("Errors", report.errors, "Error: Blueprint error", bpl.color_set.red),
         ):
             print(f"\n--- {title} report ---")
             for asset, line_number, message in diagnostics:

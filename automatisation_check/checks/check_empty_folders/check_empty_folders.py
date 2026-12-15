@@ -13,7 +13,7 @@ class EmptyFoldersCheck(base_check.BaseCheck):
         locations_to_check += check_utils.get_project_and_plugin_source_paths()
         locations_to_check += check_utils.get_project_empty_path_check()
         excluded_dirs = config.exclude_content_check_directory
-        empty_directories: List[Path] = []
+        self.empty_directories: List[Path] = []
 
         for location in locations_to_check:
             location_path = Path(location)
@@ -40,12 +40,13 @@ class EmptyFoldersCheck(base_check.BaseCheck):
                 except StopIteration:
                     # Directory is empty
                     print_empty_directory_warning(dir_path, self.add_warning)
-                    empty_directories.append(dir_path)
+                    self.empty_directories.append(dir_path)
                 except OSError as e:
                     print(self.add_error(f"Error accessing {dir_path}: {e}"))
 
-        if empty_directories:
-            ask_remove(empty_directories, self.add_error, self.log_message)
+    def _run_post_check(self) -> None:
+        if self.empty_directories:
+            ask_remove(self.empty_directories)
 
 
 def run_check_empty_folders() -> None:

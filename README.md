@@ -19,7 +19,8 @@ Run `run_automatisation_check.py` and select a numbered option:
 An invalid choice displays an error and prompts again.
 
 Each check displays its elapsed time and a summary of its informational
-messages, warnings, and errors.
+messages, warnings, and errors before any follow-up actions. The elapsed time
+and summary cover the check itself, not the follow-up actions.
 
 ## Checks
 

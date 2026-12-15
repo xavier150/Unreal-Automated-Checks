@@ -44,7 +44,7 @@ class DeprecatedCppCheck(base_check.BaseCheck):
                                 match_count += 1
                                 print(
                                     bpl.color_set.yellow(self.add_warning(
-                                        f"Warning! C++ deprecation marker at "
+                                        f"Warning: C++ deprecation marker at "
                                         f"{file_path}:{line_number}: {line.strip()}"
                                     ))
                                 )

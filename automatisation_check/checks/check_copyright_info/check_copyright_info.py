@@ -14,7 +14,7 @@ class CopyrightInfoCheck(base_check.BaseCheck):
         copyright_notice = project_default_game_data['/Script/EngineSettings.GeneralProjectSettings']['CopyrightNotice']
         locations_to_check: List[Path] = []
         locations_to_check += check_utils.get_project_and_plugin_source_paths()
-        invalid_files: List[Path] = []
+        self.invalid_files: List[Path] = []
 
         for location in locations_to_check:
             location_path = Path(location)
@@ -26,13 +26,16 @@ class CopyrightInfoCheck(base_check.BaseCheck):
                     with open(file_path, 'r', encoding='utf-8', errors='replace') as file:
                         first_line = file.readline().strip()
                     if copyright_notice not in first_line:
-                        warning_message = f"Warning! {file_path.name} in '{file_path}' does not contain the expected copyright line."
+                        warning_message = (
+                            f"Warning: '{file_path}' does not contain the expected copyright line. "
+                            f"Expected: {copyright_notice} Current: {first_line}"
+                        )
                         print(bpl.color_set.yellow(self.add_warning(warning_message)))
-                        self.log_message(f"first_line: {first_line} expected: {copyright_notice}")
-                        invalid_files.append(file_path)
+                        self.invalid_files.append(file_path)
 
-        if invalid_files:
-            ask_open_files(invalid_files, self.add_error, self.log_message)
+    def _run_post_check(self) -> None:
+        if self.invalid_files:
+            ask_open_files(self.invalid_files)
 
 
 def run_check_copyright_files() -> None:
