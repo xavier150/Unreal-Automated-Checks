@@ -51,9 +51,8 @@ class DeprecatedBpCheck(base_check.BaseCheck):
                     "-FullStdOutLogOutput",
                     "-UTF8Output",
                 ]
-                self.log_message("Running: " + subprocess.list2cmdline(command))
-                self.log_message(f"Compilation can take several minutes. Log: {log_path}")
                 with log_path.open("w", encoding="utf-8") as log:
+                    self.log_message(f"Validation log: {log_path}")
                     result = subprocess.run(
                         command,
                         cwd=project.parent,
@@ -73,6 +72,8 @@ class DeprecatedBpCheck(base_check.BaseCheck):
             ("Warnings", report.warnings, "Warning: Blueprint warning", bpl.color_set.yellow),
             ("Errors", report.errors, "Error: Blueprint error", bpl.color_set.red),
         ):
+            if not diagnostics:
+                continue
             print(f"\n--- {title} report ---")
             for asset, line_number, message in diagnostics:
                 text = (
@@ -85,11 +86,6 @@ class DeprecatedBpCheck(base_check.BaseCheck):
                 elif title == "Warnings" or (asset, line_number, message) not in classified:
                     self.add_warning(text)
                 print(color(text))
-            self.log_message(f"Found {len(diagnostics)} Blueprint {title.lower()} diagnostic(s).")
-        self.log_message(
-            f"Found {len(report.findings)} Blueprint deprecation diagnostic(s); "
-            f"{report.compiled_assets} Blueprint asset(s) selected by Unreal."
-        )
         if report.summary is None:
             print(self.add_error(
                 f"Blueprint deprecation check incomplete: no compilation summary "
@@ -97,22 +93,12 @@ class DeprecatedBpCheck(base_check.BaseCheck):
             ))
         else:
             errors, warnings, failed_loads = report.summary
-            self.log_message(
-                f"Blueprint compiler: {errors} error(s), {warnings} warning(s), "
-                f"{failed_loads} failed load(s)."
-            )
             if result.returncode or errors or failed_loads:
                 print(self.add_error(
                     f"Blueprint deprecation check incomplete: compilation/load failure "
-                    f"(exit code {result.returncode}). See {log_path}"
+                    f"(exit code {result.returncode}; {errors} error(s), "
+                    f"{warnings} warning(s), {failed_loads} failed load(s)). See {log_path}"
                 ))
-            elif not report.findings:
-                self.log_message("No Blueprint deprecation diagnostics emitted by the compiler.")
-        self.log_message(
-            "Coverage: project and non-excluded plugin Blueprint assets only; "
-            "level Blueprints, unused declarations and suppressed diagnostics "
-            "are not guaranteed to be detected."
-        )
 
 
 def run_check_deprecated_bp() -> None:

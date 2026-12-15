@@ -79,8 +79,10 @@ launch Unreal Editor.
 ### [11] (Unreal CMD) Check Deprecated Blueprint
 
 Reports deprecation messages, warnings, and errors in three separate reports
-for Blueprints in the project and non-excluded plugins. It can take
-several minutes and does not save changes to assets.
+for Blueprints in the project and non-excluded plugins. Empty reports are hidden.
+It can take several minutes and does not save changes to assets.
+The console shows `Validation log: <path>` for the full compiler log, without
+printing the command or extra compilation statistics.
 
 (Right-click -> Open image in new tab to view full size)<br>
 <img src="https://github.com/xavier150/Unreal-Automated-Checks/wiki/images/check_deprecated_bp_terminal_result.png" alt="Check Deprecated Blueprint" width="50%" />
@@ -100,6 +102,8 @@ They start an unattended editor with the Python Editor Script and Data Validatio
 plugins enabled and report validation errors and warnings. Their logs are saved
 separately in `Saved/AutomatisationChecks/check_asset_validation_game.log` and
 `Saved/AutomatisationChecks/check_asset_validation_plugins.log`.
+The console shows `Validation log: <path>` instead of the command and validation
+statistics, while preserving warnings, errors, and the standard check summary.
 Folders with no registered assets are reported as potentially empty or unmounted.
 
 Only Deprecated Blueprint and Asset Validation currently launch

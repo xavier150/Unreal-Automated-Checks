@@ -4,7 +4,6 @@ import json
 import os
 from collections import Counter
 from pathlib import Path
-import subprocess
 from tempfile import TemporaryDirectory
 from typing import Dict, List, Tuple
 
@@ -82,9 +81,8 @@ class AssetValidationCheck(base_check.BaseCheck):
                     "-unattended", "-nop4", "-nosplash", "-NullRHI",
                     "-stdout", "-FullStdOutLogOutput", "-UTF8Output",
                 ]
-                self.log_message("Running: " + subprocess.list2cmdline(command))
-                self.log_message(f"Validation can take several minutes. Log: {log_path}")
                 with log_path.open("w", encoding="utf-8") as log:
+                    self.log_message(f"Validation log: {log_path}")
                     process = check_process.run_process(
                         command, cwd=project.parent, env=env, stdout=log, on_line=read_line,
                     )
@@ -105,11 +103,6 @@ class AssetValidationCheck(base_check.BaseCheck):
                 streamed_issues[key] -= 1
             else:
                 report_issue(issue)
-        self.log_message(
-            f"Asset validation: {report['checked']} checked, {report['invalid']} invalid, "
-            f"{report['warnings']} with warnings, {report['skipped']} skipped, "
-            f"{report['unable']} unable to validate. Log: {log_path}"
-        )
         if report["empty_roots"] or report["unable"] or report["limit_reached"]:
             print(self.add_warning("Asset validation coverage incomplete; see the report and log."))
 

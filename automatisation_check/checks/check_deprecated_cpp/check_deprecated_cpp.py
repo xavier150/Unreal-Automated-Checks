@@ -54,8 +54,6 @@ class DeprecatedCppCheck(base_check.BaseCheck):
 
         if match_count:
             self.log_message(f"Found C++ deprecation markers on {match_count} source line(s).")
-        elif not error_count:
-            self.log_message("No C++ deprecation markers found.")
         if error_count:
             self.log_message(f"C++ deprecation check incomplete: {error_count} file(s) could not be read.")
 
