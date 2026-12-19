@@ -10,17 +10,31 @@ class EmptyFoldersCheck(base_check.BaseCheck):
     name = "Empty folders"
 
     def _run_check(self) -> None:
-        locations_to_check: List[Path] = []
-        locations_to_check += check_utils.get_project_and_plugin_content_paths()
-        locations_to_check += check_utils.get_project_and_plugin_source_paths()
-        locations_to_check += check_utils.get_project_empty_path_check()
+        content_paths = check_utils.get_project_and_plugin_content_paths()
+        source_paths = check_utils.get_project_and_plugin_source_paths()
+        additional_paths = check_utils.get_project_empty_path_check()
+        locations_to_check = content_paths + source_paths + additional_paths
         excluded_dirs = config.exclude_content_check_directory
         self.empty_directories: List[Path] = []
 
         roots = {Path(location).resolve() for location in locations_to_check}
+        required_roots = {
+            Path(location).resolve()
+            for location in content_paths[:1] + source_paths[:1] + additional_paths
+        }
+        optional_plugin_roots = {
+            Path(location).resolve() for location in content_paths[1:] + source_paths[1:]
+        } - required_roots
         empty: Set[Path] = set()
 
         def report_error(error: OSError) -> None:
+            if (
+                isinstance(error, FileNotFoundError)
+                and error.filename is not None
+                and Path(error.filename) == root
+                and root in optional_plugin_roots
+            ):
+                return
             print(self.add_error(f"Error accessing directory: {error}"))
 
         for root in roots:
