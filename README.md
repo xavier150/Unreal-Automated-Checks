@@ -46,7 +46,8 @@ LF for `.sh` scripts and CRLF for `.bat` scripts.
 Finds empty folders in project and non-excluded plugin content and source,
 as well as any configured additional locations. Excluded content folders are skipped.
 
-Offers to delete the empty folders, but only after confirmation.
+Groups nested empty folders under their highest empty parent and offers to
+delete them only after confirmation. The checked locations themselves are kept.
 
 ### [7] Check File Encoding
 
